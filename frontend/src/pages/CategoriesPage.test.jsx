@@ -78,6 +78,11 @@ describe('CategoriesPage', () => {
     catalogApi.createCategory.mockResolvedValue({ categoryId: 'c3', name: 'Postres', displayOrder: 3 })
     renderPage()
     await screen.findByText('Pizzas')
+    // Despues de crear, la pagina vuelve a pedir la lista (el backend reordena las demas)
+    catalogApi.listCategories.mockResolvedValue([
+      ...CATS,
+      { categoryId: 'c3', name: 'Postres', displayOrder: 3 },
+    ])
     await user.click(screen.getByRole('button', { name: 'Nueva categoría' }))
     const dialog = screen.getByRole('dialog', { name: 'Nueva categoría' })
     await user.type(within(dialog).getByLabelText('Nombre'), ' Postres ')
@@ -115,11 +120,15 @@ describe('CategoriesPage', () => {
     expect(await within(dialog).findByText('Ya existe una categoría con ese nombre')).toBeInTheDocument()
   })
 
-  it('edita el nombre y puede borrar el orden (null)', async () => {
+  it('edita el nombre y puede borrar el orden (null: va al final)', async () => {
     const user = userEvent.setup()
-    catalogApi.updateCategory.mockResolvedValue({ categoryId: 'c1', name: 'Pizzas XL', displayOrder: null })
+    catalogApi.updateCategory.mockResolvedValue({ categoryId: 'c1', name: 'Pizzas XL', displayOrder: 2 })
     renderPage()
     await user.click(await screen.findByRole('button', { name: 'Editar categoría Pizzas' }))
+    catalogApi.listCategories.mockResolvedValue([
+      { categoryId: 'c2', name: 'Bebidas', displayOrder: 1 },
+      { categoryId: 'c1', name: 'Pizzas XL', displayOrder: 2 },
+    ])
     const dialog = screen.getByRole('dialog', { name: 'Editar categoría' })
     expect(within(dialog).getByRole('button', { name: 'Guardar cambios' })).toBeDisabled()
     const name = within(dialog).getByLabelText('Nombre')
