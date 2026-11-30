@@ -51,6 +51,17 @@ export async function createShift({ userId, scheduledStart, scheduledEnd }) {
   }
 }
 
+// El ADMIN elimina un turno programado por error. Solo si sigue 'programado' (nunca iniciado): un turno activo o
+// finalizado es registro de asistencia y no se borra (409). Nada en la base referencia a un turno.
+export async function deleteShift(shiftId) {
+  if (await shiftRepository.deleteScheduled(shiftId)) return;
+  const shift = await shiftRepository.findById(shiftId);
+  if (!shift) throw shiftNotFound();
+  throw invalidTransition('Solo se puede eliminar un turno programado (que no se ha iniciado)', {
+    status: shift.status,
+  });
+}
+
 // Consulta interna de Orders: { active: true, shift } si el empleado tiene un turno en estado 'activo'
 // (lo inicio y aun no lo finaliza), o { active: false }.
 export async function getActiveShift(userId) {

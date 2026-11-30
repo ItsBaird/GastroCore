@@ -18,6 +18,12 @@ export const shiftRepository = {
       orderBy: { scheduledStart: 'desc' },
     }),
   create: (data) => prisma.shift.create({ data }),
+  // Borra el turno solo si sigue 'programado' (nunca iniciado), en una sola sentencia condicionada: si alguien lo
+  // inicia al mismo tiempo, no se borra. Devuelve true si lo borro.
+  async deleteScheduled(shiftId) {
+    const { count } = await prisma.shift.deleteMany({ where: { shiftId, status: 'programado' } });
+    return count === 1;
+  },
   // Cambio de estado atomico: solo se aplica si el turno sigue en `from` (evita que dos peticiones
   // simultaneas lo inicien o finalicen dos veces). Devuelve el turno actualizado, o null si no cambio.
   async transition(shiftId, from, data) {
