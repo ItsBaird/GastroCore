@@ -462,6 +462,23 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Catalog]
+      summary: Eliminar una categoria vacia (ADMIN)
+      description: |
+        Solo una categoria sin productos (`products.category_id` es `ON DELETE RESTRICT`). Con productos responde
+        `409 CONFLICT` con `details.productsCount`; hay que moverlos o eliminarlos antes. Al eliminarla, las demas
+        se renumeran (1, 2, 3...). El historial de ventas no se afecta: las ordenes guardan el nombre y el precio
+        del producto, no la categoria.
+      x-roles: [ADMIN]
+      responses:
+        '204':
+          description: Categoria eliminada (sin cuerpo)
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /api/catalog/products:
     get:
       tags: [Catalog]
@@ -2021,7 +2038,16 @@ components:
       required: [name]
       properties:
         name: { type: string, maxLength: 80 }
-        displayOrder: { type: integer }
+        displayOrder:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 10000
+          description: |
+            Puesto en el menu. El orden siempre es consecutivo (1, 2, 3...), sin repetidos: con N la categoria
+            queda en el puesto N y las demas desde N se corren un lugar; fuera de rango se ajusta (0 -> 1, mayor
+            que la cantidad -> al final). En POST, omitido o null la deja al final. En PUT, omitido conserva su
+            puesto y null la manda al final. La respuesta trae el puesto final.
     Product:
       type: object
       required: [productId, categoryId, name, price, photoUrl, isAvailable]
