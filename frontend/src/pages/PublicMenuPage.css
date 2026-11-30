@@ -445,11 +445,12 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* 69:104, 69:108, 69:117: cada pestaña empieza 120 despues de la anterior, la primera en 32 */
+/* 69:104, 69:108, 69:117: tres columnas de 120, centradas en la barra */
 .qr-tabs__row {
   display: flex;
+  justify-content: center;
   height: 63px;
-  padding-left: var(--sp-8);
+  padding-left: 0;
   padding-right: 0;
 }
 
@@ -458,8 +459,9 @@
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  flex: none;
-  width: 120px;
+  /* 120 de ancho; en pantallas muy angostas se encogen para no salirse de la barra */
+  flex: 0 1 120px;
+  min-width: 0;
   padding: 12px 0 0;
   border: none;
   background: none;
@@ -469,21 +471,13 @@
   font-weight: 500;
 }
 
-.qr-tab:last-child {
-  width: auto;
-}
-
 .qr-tab > svg {
   flex: none;
 }
 
-/* La etiqueta queda alineada a la izquierda de su columna, como en el Figma */
-.qr-tab {
-  align-items: flex-start;
-}
-
+/* Icono y etiqueta centrados en su columna */
 .qr-tab > * {
-  align-self: flex-start;
+  align-self: center;
 }
 
 /* 69:104: activa 11/600 #dc2626 */
