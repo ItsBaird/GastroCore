@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { env } from '../config/env.js';
-import { create as createCategory, list, update } from '../controllers/category.controller.js';
+import {
+  create as createCategory,
+  list,
+  remove as removeCategory,
+  update,
+} from '../controllers/category.controller.js';
 import { servePhoto } from '../controllers/photo.controller.js';
 import {
   create as createProduct,
@@ -52,6 +57,14 @@ catalogRouter.put(
   requireRole('ADMIN'),
   validate({ params: categoryIdParamsSchema, body: categoryInputSchema }),
   update,
+);
+// Solo una categoria sin productos; las demas se renumeran
+catalogRouter.delete(
+  '/categories/:id',
+  authenticate,
+  requireRole('ADMIN'),
+  validate({ params: categoryIdParamsSchema }),
+  removeCategory,
 );
 
 // Lectura para cualquier rol autenticado (incluye productos no disponibles)

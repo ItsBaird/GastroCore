@@ -101,7 +101,7 @@ export function CategoryFormModal({ mode, category, onSubmit, onClose }) {
         <Field
           label="Orden en el menú"
           error={errors.displayOrder}
-          hint="Opcional. Las categorías con número menor aparecen primero; sin número, al final."
+          hint="Opcional. Es el puesto en el menú: si ya está ocupado, las demás se corren un lugar. Sin número, al final."
         >
           {(props) => (
             <input

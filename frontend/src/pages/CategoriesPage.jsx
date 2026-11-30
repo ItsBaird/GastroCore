@@ -1,6 +1,13 @@
 import { Plus, RefreshCw, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createCategory, listCategories, listProducts, updateCategory } from '../api/catalog.js'
+import {
+  createCategory,
+  deleteCategory,
+  listCategories,
+  listProducts,
+  updateCategory,
+} from '../api/catalog.js'
+import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { AdminPage } from '../layouts/AdminLayout.jsx'
 import { CategoryFormModal } from './CategoryFormModal.jsx'
@@ -28,6 +35,8 @@ export default function CategoriesPage() {
   })
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [deletingBusy, setDeletingBusy] = useState(false)
 
   const fetchData = useCallback(async () => {
     try {
@@ -68,21 +77,37 @@ export default function CategoriesPage() {
 
   const sorted = useMemo(() => [...categories].sort(byOrder), [categories])
 
+  // El backend reordena las demas categorias al crear, editar o eliminar: se vuelve a pedir la lista completa.
+  // Si esa recarga falla se conserva lo que se ve (el cambio ya quedo guardado).
+  const reload = () =>
+    fetchData().then((result) => setData((d) => (result.status === 'ready' ? result : d)))
+
   const handleCreate = async (values) => {
-    const created = await createCategory(values)
-    setData((d) => ({ ...d, categories: [...d.categories, created] }))
+    await createCategory(values)
     setCreating(false)
     toast.success('Categoría creada')
+    await reload()
   }
 
   const handleEdit = async (values) => {
-    const updated = await updateCategory(editing.categoryId, values)
-    setData((d) => ({
-      ...d,
-      categories: d.categories.map((c) => (c.categoryId === updated.categoryId ? updated : c)),
-    }))
+    await updateCategory(editing.categoryId, values)
     setEditing(null)
     toast.success('Cambios guardados')
+    await reload()
+  }
+
+  const handleDelete = async () => {
+    setDeletingBusy(true)
+    try {
+      await deleteCategory(deleting.categoryId)
+      toast.success(`Categoría ${deleting.name} eliminada`)
+    } catch (err) {
+      toast.error(err?.message || 'No se pudo eliminar la categoría.')
+    } finally {
+      setDeletingBusy(false)
+      setDeleting(null)
+    }
+    await reload()
   }
 
   return (
@@ -141,6 +166,17 @@ export default function CategoriesPage() {
                     >
                       Editar
                     </button>
+                    {/* Solo vacia: con productos el backend responde 409 */}
+                    {!counts.unavailable && count === 0 && (
+                      <button
+                        type="button"
+                        className="link-btn category-card__delete"
+                        onClick={() => setDeleting(c)}
+                        aria-label={`Eliminar categoría ${c.name}`}
+                      >
+                        Eliminar
+                      </button>
+                    )}
                   </div>
                 </article>
               )
@@ -151,6 +187,16 @@ export default function CategoriesPage() {
 
       {creating && (
         <CategoryFormModal mode="create" onSubmit={handleCreate} onClose={() => setCreating(false)} />
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title="Eliminar categoría"
+          message={`La categoría ${deleting.name} no tiene productos y se eliminará. Las demás se reordenan.`}
+          confirmLabel="Sí, eliminar"
+          busy={deletingBusy}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleting(null)}
+        />
       )}
       {editing && (
         <CategoryFormModal
