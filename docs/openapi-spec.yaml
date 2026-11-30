@@ -362,6 +362,25 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/staff/shifts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    delete:
+      tags: [Staff]
+      summary: Eliminar un turno programado (ADMIN)
+      description: |
+        Para un turno programado por error. Solo si sigue `programado` (nunca iniciado), con una sola sentencia
+        condicionada al estado: si el empleado lo inicia al mismo tiempo, no se borra. Un turno `activo` o
+        `finalizado` es registro de asistencia y no se elimina: `409 INVALID_TRANSITION` con `details.status`.
+      x-roles: [ADMIN]
+      responses:
+        '204':
+          description: Turno eliminado (sin cuerpo)
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/InvalidTransition' }
   /api/staff/shifts/{id}/start:
     parameters:
       - $ref: '#/components/parameters/Id'

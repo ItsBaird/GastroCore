@@ -25,3 +25,6 @@ export const createShift = (values) => api('/api/staff/shifts', { method: 'POST'
 // la hora del rango programado (inicio) y las mesas abiertas en Orders (fin).
 export const startShift = (shiftId) => api(`/api/staff/shifts/${shiftId}/start`, { method: 'POST' })
 export const endShift = (shiftId) => api(`/api/staff/shifts/${shiftId}/end`, { method: 'POST' })
+
+// Solo ADMIN y solo un turno programado (nunca iniciado); activo o finalizado responde 409
+export const deleteShift = (shiftId) => api(`/api/staff/shifts/${shiftId}`, { method: 'DELETE' })
