@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { createShift, endShift, listEmployees, listShifts } from '../api/staff.js'
+import { createShift, deleteShift, endShift, listEmployees, listShifts } from '../api/staff.js'
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
 import { MyShiftPanel } from '../components/MyShiftPanel.jsx'
 import { useToast } from '../components/Toast.jsx'
@@ -71,6 +71,8 @@ export default function ShiftsPage() {
   // finishing: turno activo que el admin esta por finalizar (el del empleado, con confirmacion)
   const [finishing, setFinishing] = useState(null)
   const [finishBusy, setFinishBusy] = useState(false)
+  const [deleting, setDeleting] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
 
   // Carga al abrir y cada vez que cambia la semana, el filtro o se pide reintentar
   useEffect(() => {
@@ -126,6 +128,24 @@ export default function ShiftsPage() {
     } finally {
       setFinishBusy(false)
       setFinishing(null)
+    }
+  }
+
+  // Eliminar un turno programado por error (nunca iniciado). Si justo lo iniciaron, el backend responde 409 y se
+  // recarga la semana para mostrar el estado real.
+  const handleDelete = async () => {
+    const target = deleting
+    setDeleteBusy(true)
+    try {
+      await deleteShift(target.shiftId)
+      setData((d) => ({ ...d, shifts: d.shifts.filter((s) => s.shiftId !== target.shiftId) }))
+      toast.success('Turno eliminado')
+    } catch (err) {
+      toast.error(err?.message || 'No se pudo eliminar el turno.')
+      if (err?.status === 409 || err?.status === 404) setReload((r) => r + 1)
+    } finally {
+      setDeleteBusy(false)
+      setDeleting(null)
     }
   }
 
@@ -290,6 +310,16 @@ export default function ShiftsPage() {
                                       Finalizar
                                     </button>
                                   )}
+                                  {s.status === 'programado' && (
+                                    <button
+                                      type="button"
+                                      className="link-btn link-btn--danger"
+                                      onClick={() => setDeleting({ ...s, name: employee?.fullName })}
+                                      aria-label={`Eliminar turno de ${employee?.fullName ?? 'empleado'}`}
+                                    >
+                                      Eliminar
+                                    </button>
+                                  )}
                                 </td>
                               </tr>
                             )
@@ -313,6 +343,17 @@ export default function ShiftsPage() {
           busy={finishBusy}
           onConfirm={handleFinish}
           onCancel={() => setFinishing(null)}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Eliminar turno"
+          message={`¿Eliminar el turno programado de ${deleting.name ?? 'este empleado'} (${formatDayHeading(dayKey(deleting.scheduledStart))}, ${formatTime(deleting.scheduledStart)} a ${formatTime(deleting.scheduledEnd)})?`}
+          confirmLabel="Sí, eliminar"
+          busy={deleteBusy}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleting(null)}
         />
       )}
 

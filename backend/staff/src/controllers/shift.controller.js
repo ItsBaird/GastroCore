@@ -1,5 +1,6 @@
 import {
   createShift,
+  deleteShift,
   endShift,
   getActiveShift,
   listShifts,
@@ -24,4 +25,9 @@ export async function end(req, res) {
 
 export async function activeShift(req, res) {
   res.json(await getActiveShift(req.valid.params.userId));
+}
+
+export async function remove(req, res) {
+  await deleteShift(req.valid.params.id);
+  res.status(204).end();
 }

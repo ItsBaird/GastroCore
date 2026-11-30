@@ -4,6 +4,7 @@ import {
   create as createShift,
   end as endShift,
   list as listShifts,
+  remove as removeShift,
   start as startShift,
 } from '../controllers/shift.controller.js';
 import { authenticate, requireRole } from '../middlewares/authenticate.js';
@@ -42,6 +43,14 @@ staffRouter.post(
   requireRole('ADMIN'),
   validate({ body: createShiftSchema }),
   createShift,
+);
+// Eliminar un turno programado por error: solo ADMIN y solo si no se ha iniciado
+staffRouter.delete(
+  '/shifts/:id',
+  authenticate,
+  requireRole('ADMIN'),
+  validate({ params: shiftIdParamsSchema }),
+  removeShift,
 );
 
 staffRouter.post(
