@@ -349,7 +349,7 @@ export default function ShiftsPage() {
       {deleting && (
         <ConfirmDialog
           title="Eliminar turno"
-          message={`¿Eliminar el turno programado de ${deleting.name ?? 'este empleado'} (${formatDayHeading(dayKey(deleting.scheduledStart))}, ${formatTime(deleting.scheduledStart)} a ${formatTime(deleting.scheduledEnd)})? Úsalo si se programó por error.`}
+          message={`¿Eliminar el turno programado de ${deleting.name ?? 'este empleado'} (${formatDayHeading(dayKey(deleting.scheduledStart))}, ${formatTime(deleting.scheduledStart)} a ${formatTime(deleting.scheduledEnd)})?`}
           confirmLabel="Sí, eliminar"
           busy={deleteBusy}
           onConfirm={handleDelete}
