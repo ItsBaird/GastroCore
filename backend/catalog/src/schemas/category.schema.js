@@ -4,7 +4,9 @@ export const categoryIdParamsSchema = z.object({
   id: z.uuid('El id debe ser un UUID valido'),
 });
 
-// CategoryInput del contrato. En PUT, displayOrder omitido deja el valor actual; null lo borra
+// CategoryInput del contrato. displayOrder es el puesto en el menu: con N la categoria queda en el puesto N y las
+// demas se corren (siempre 1, 2, 3...); fuera de rango se ajusta. En POST, omitido o null la deja al final; en
+// PUT, omitido conserva su puesto y null la manda al final.
 export const categoryInputSchema = z.object({
   name: z
     .string({ error: 'El nombre es obligatorio' })
